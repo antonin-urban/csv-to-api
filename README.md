@@ -1,4 +1,4 @@
-# lambda-nodejs20.x
+# Serverless Application with AWS Lambda and Node.js 20.x
 
 This project contains source code and supporting files for a serverless application that you can deploy with the SAM CLI. It includes the following files and folders.
 

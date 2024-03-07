@@ -1,0 +1,21 @@
+{
+  "name": "save-file",
+  "version": "1.0.0",
+  "description": "L1: save uploaded file to S3",
+  "main": "app.js",
+  "repository": "https://github.com/awslabs/aws-sam-cli/tree/develop/samcli/local/init/templates/cookiecutter-aws-sam-hello-nodejs",
+  "author": "SAM CLI",
+  "license": "MIT",
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.525.0",
+    "axios": ">=1.6.0"
+  },
+  "scripts": {
+    "test": "mocha tests/unit/"
+  },
+  "devDependencies": {
+    "aws-sdk-client-mock": "^3.0.1",
+    "chai": "^4.3.6",
+    "mocha": "^10.2.0"
+  }
+}

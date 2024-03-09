@@ -1,0 +1,25 @@
+{
+  "configurations": [
+    {
+      "type": "aws-sam",
+      "request": "direct-invoke",
+      "invokeTarget": {
+        "target": "api",
+        "logicalId": "SaveFileFunction",
+        "templatePath": "template.yaml"
+      },
+      "sam": {
+        "containerBuild": false,
+        "skipNewImageCheck": false
+      },
+      "api": {
+        "path": "/save-file",
+        "httpMethod": "post",
+        "payload": {
+          "path": "${workspaceFolder}/payloads/payload.json"
+        }
+      },
+      "name": "Debug lambda with payload.json"
+    }
+  ]
+}

@@ -12,18 +12,15 @@
  */
 
 import { S3Client, PutObjectCommand } from '@aws-sdk/client-s3';
-import { fromIni } from '@aws-sdk/credential-provider-ini';
 import * as crypto from 'crypto';
 
 
 const envVars = {
   AWS_REGION: process.env.AWS_REGION || 'eu-central-1',
-  AWS_PROFILE: process.env.AWS_PROFILE || 'CLI',
-  AWS_BUCKET: process.env.AWS_BUCKET || '5ff4496d',
+  AWS_BUCKET_NAME: process.env.AWS_BUCKET_NAME,
 };
 
 const s3Client = new S3Client({
-  credentials: fromIni({ profile: envVars.AWS_PROFILE }),
   region: envVars.AWS_REGION,
 });
 
@@ -31,10 +28,10 @@ const s3Client = new S3Client({
 
 export const lambdaHandler = async (event) => {
      const identifier = crypto.randomBytes(32).toString('hex');
-     const fileContent = Buffer.from(event.body, 'base64');
+     const fileContent = event.body;
 
      try {
-      await uploadFileToS3(envVars.AWS_BUCKET, `${identifier}.csv`, fileContent);
+      await uploadFileToS3(envVars.AWS_BUCKET_NAME, `${identifier}.csv`, fileContent);
          return {
           statusCode: 200,
           body: JSON.stringify({ identifier: identifier })
@@ -47,6 +44,11 @@ export const lambdaHandler = async (event) => {
   
 
   async function uploadFileToS3(bucketName, fileName, fileData) {
+    
+    if (typeof fileData === 'object') {
+      fileData = Buffer.from(JSON.stringify(fileData));
+    }
+
     const params = {
         Bucket: bucketName,
         Key: fileName, 
@@ -57,9 +59,10 @@ export const lambdaHandler = async (event) => {
 
     try {
         const data = await s3Client.send(command);
-        console.log('Soubor úspěšně nahrán do S3.', data);
+        console.log('Soubor úspěšně nahrán do S3 :tada', data);
     } catch (err) {
         console.error('Chyba při nahrávání souboru do S3:', err);
+        throw err;
     }
 }
 

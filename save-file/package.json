@@ -11,7 +11,8 @@
     "axios": ">=1.6.0"
   },
   "scripts": {
-    "test": "mocha tests/unit/"
+    "test": "mocha tests/unit/",
+    "local-invoke": "cd .. && sam local invoke --event events/event.json --profile CLI"
   },
   "devDependencies": {
     "aws-sdk-client-mock": "^3.0.1",

@@ -1,6 +1,6 @@
 'use strict';
 
-import { lambdaHandler } from '../../app.mjs';
+import { saveFileLambdaHandler } from '../../dist/app.js';
 import { expect } from 'chai';
 import { mockClient } from "aws-sdk-client-mock";
 import { S3Client, PutObjectCommand } from '@aws-sdk/client-s3';
@@ -25,7 +25,7 @@ describe('save-file lambda test', function () {
     it('verifies successful response', async () => {
         s3Mock.on(PutObjectCommand, { $metadata: { httpStatusCode: 200 } });
 
-        const result = await lambdaHandler(event, context)
+        const result = await saveFileLambdaHandler(event, context)
 
         expect(s3Mock.calls(PutObjectCommand)).to.have.length(1);
 

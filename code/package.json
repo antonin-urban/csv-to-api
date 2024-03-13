@@ -8,11 +8,13 @@
   "license": "MIT",
   "dependencies": {
     "@aws-sdk/client-s3": "^3.525.0",
-    "axios": ">=1.6.0"
+    "axios": ">=1.6.0",
+    "csv-parse": "^5.5.5"
   },
   "scripts": {
     "lint": "npx eslint ./src",
-    "build": "tsc && yarn lint",
+    "build": "tsc && yarn lint && yarn postbuild",
+    "postbuild": "cp package.json dist/package.json && cp yarn.lock dist/yarn.lock && cd dist && rm -rf node_modules && yarn install --production",
     "test": "yarn build && mocha tests/unit/",
     "local-invoke": "yarn build && cd .. && sam build && sam local invoke --event events/event.json --profile CLI"
   },

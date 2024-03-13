@@ -2,6 +2,7 @@ import { APIGatewayProxyHandler } from 'aws-lambda';
 
 import { S3Client, PutObjectCommand } from '@aws-sdk/client-s3';
 import * as crypto from 'crypto';
+import { parse } from 'csv-parse';
 
 
 const envVars = {
@@ -15,21 +16,25 @@ const s3Client = new S3Client({
 
 export const saveFileLambdaHandler: APIGatewayProxyHandler = async (event) => {
   const identifier = crypto.randomUUID();
+  console.log('File identifier ', identifier);
+
   const fileContent = event.body;
 
+  console.log('File content ', fileContent);
   if (!fileContent) {
     return { statusCode: 400, body: 'No file content.' };
   }
-     
+
   try {
-    await uploadFileToS3( `${identifier}.csv`, fileContent);
+    const decodedData = await validateAndEncodeData(fileContent);
+    await uploadFileToS3( `${identifier}.csv`, decodedData);
     return {
       statusCode: 200,
       body: JSON.stringify({ identifier: identifier })
     };
-      
   } catch (err) {
-    return { statusCode: 500, body: 'Error uploading file.' };
+    console.error(err);
+    return { statusCode: 500, body: 'Error processing file.' };
   }
 };
 
@@ -41,12 +46,45 @@ async function uploadFileToS3(fileName: string, fileData: string) {
   };
 
   const command = new PutObjectCommand(params);
+  await s3Client.send(command);
+}
 
-  try {
-    const data = await s3Client.send(command);
-    console.log('Soubor úspěšně nahrán do S3:', data);
-  } catch (err) {
-    console.error('Chyba při nahrávání souboru do S3:', err);
-    throw err;
+async function validateAndEncodeData(fileData: string): Promise<string> {
+  const base64Match = fileData.match(/"base64":\s*"([^"]*)"/);
+
+  if (!base64Match || base64Match.length < 2) {
+    throw new Error('Invalid JSON format. Missing "base64" property or the value is empty.');
   }
+
+  const base64Data = base64Match[1];
+
+  // Decode the base64 data
+  const decodedData = Buffer.from(base64Data, 'base64').toString('utf-8');
+
+
+  parse(decodedData, {
+    delimiter: ';',
+    columns: true,
+    skip_empty_lines: true,
+    skip_records_with_empty_values: true,
+    relaxColumnCount: true,
+    rtrim: true,
+    ltrim: true,
+    trim: true,
+  }, (error, result: Record<string, never>[]) => {
+    if (error) {
+      throw error;
+    }
+
+    // Filter out empty values and keys
+    const filteredData = result.map(obj =>
+      Object.fromEntries(Object.entries(obj).filter(([key, value]) => value !== '' && value !== undefined && value !== null && key !== '' && key !== undefined && key !== null)
+      ));
+
+    console.log('Result', filteredData);
+    console.log('Result row length', filteredData.length);
+    console.log('Result column length', Object.keys(filteredData[0]).length);
+  });
+
+  return decodedData;
 }

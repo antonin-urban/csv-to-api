@@ -29,7 +29,6 @@ Resources:
       Environment:
         Variables:
           AWS_BUCKET_NAME: "5ff4496d"
-          AWS_REGION: "eu-central-1"
 
 Outputs:
   # ServerlessRestApi is an implicit API created out of Events key under Serverless::Function

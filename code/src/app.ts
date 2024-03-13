@@ -63,7 +63,7 @@ async function validateAndEncodeData(fileData: string): Promise<string> {
 
 
   parse(decodedData, {
-    delimiter: ';',
+    delimiter: ',',
     columns: true,
     skip_empty_lines: true,
     skip_records_with_empty_values: true,
@@ -83,7 +83,6 @@ async function validateAndEncodeData(fileData: string): Promise<string> {
 
     console.log('Result', filteredData);
     console.log('Result row length', filteredData.length);
-    console.log('Result column length', Object.keys(filteredData[0]).length);
   });
 
   return decodedData;

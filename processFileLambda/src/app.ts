@@ -2,6 +2,7 @@ import { DeleteObjectCommand, GetObjectCommand, S3Client } from '@aws-sdk/client
 import { S3Event, S3Handler } from 'aws-lambda';
 import { ExtendedError } from './helpers/errorClass';
 import path from 'path';
+import { parse } from '/opt/node_modules/csv-parse';
 
 const envVars = {
   AWS_REGION: process.env.AWS_REGION || 'eu-central-1',
@@ -26,6 +27,8 @@ export const processFileLambdaHandler: S3Handler = async (event: S3Event) => {
     const file = await getFileFromBucket(filePath, bucketName);
     
     console.log('File content ', file);
+
+    await parseData(file);
 
     await deleteFileFromBucket(filePath, bucketName);
   }
@@ -76,3 +79,30 @@ async function deleteFileFromBucket(fileName: string, bucketName: string) {
     });
   }
 }
+
+async function parseData(file: string): Promise<void> {
+  parse(file, {
+    delimiter: ';',
+    columns: true,
+    skip_empty_lines: true,
+    skip_records_with_empty_values: true,
+    relaxColumnCount: true,
+    rtrim: true,
+    ltrim: true,
+    trim: true,
+  }, (error, result: Record<string, never>[]) => {
+    if (error) {
+      throw error;
+    }
+
+    // Filter out empty values and keys
+    const filteredData = result.map(obj =>
+      Object.fromEntries(Object.entries(obj).filter(([key, value]) => value !== '' && value !== undefined && value !== null && key !== '' && key !== undefined && key !== null)
+      ));
+
+    console.log('Parsed result ', filteredData);
+    console.log('Parsed result row length', filteredData.length);
+    console.log('Parsed result column length', Object.keys(filteredData[0]).length);
+  });
+}
+

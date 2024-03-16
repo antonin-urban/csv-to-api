@@ -66,6 +66,13 @@ Resources:
     Properties:
       LogGroupName: /aws/lambda/SaveFileLambda
       RetentionInDays: 1
+  ProcessFileLambdaLayer:
+    Type: AWS::Serverless::LayerVersion
+    Properties:
+      ContentUri: layers/processFileLambdaLayer
+      CompatibleRuntimes:
+        - nodejs20.x
+      LayerName: ProcessFileLambdaLayer
   ProcessFileLambdaExecutionRole:
     Type: AWS::IAM::Role
     Properties:
@@ -117,6 +124,8 @@ Resources:
         Variables:
           AWS_BUCKET_NAME: !Ref BucketName
       FunctionName: ProcessFileLambda
+      Layers:
+        - !Ref ProcessFileLambdaLayer
   ProcessFileLambdaLogGroup:
     Type: AWS::Logs::LogGroup
     Properties:

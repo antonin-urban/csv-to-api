@@ -1,20 +1,18 @@
 {
-  "name": "save-file",
+  "name": "csv-to-api",
   "version": "1.0.0",
-  "description": "L1: save uploaded file to S3",
+  "description": "CSV to API in AWS", 
   "main": "dist/app.js",
-  "repository": "https://github.com/awslabs/aws-sam-cli/tree/develop/samcli/local/init/templates/cookiecutter-aws-sam-hello-nodejs",
-  "author": "SAM CLI",
+  "repository": "",
+  "author": "Antonin Urban",
   "license": "MIT",
   "dependencies": {
     "@aws-sdk/client-s3": "^3.525.0",
-    "axios": ">=1.6.0",
-    "csv-parse": "^5.5.5"
+    "axios": ">=1.6.0"
   },
   "scripts": {
     "lint": "npx eslint ./src",
-    "build": "tsc && yarn lint && yarn postbuild",
-    "postbuild": "cp package.json dist/package.json && cp yarn.lock dist/yarn.lock && cd dist && rm -rf node_modules && yarn install --production",
+    "build": "tsc && yarn lint",
     "test": "yarn build && mocha tests/unit/",
     "local-invoke": "yarn build && cd .. && sam build && sam local invoke --event events/event.json --profile CLI"
   },

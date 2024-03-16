@@ -1,5 +1,5 @@
 {
-  "body": "{\"base64\":\"cHJvcGVydHkxLHByb3BlcnR5Mixwcm9wZXJ0eTMsDQpwcm9wMXZhbHVlMSxwcm9wMnZhbHVlMSwsdmFsdWVXaXRob3V0UHJvcGVydHkNCnByb3AxdmFsdWUyLHByb3AydmFsdWUyLHByb3AzdmFsdWUyLA0KcHJvcDF2YWx1ZTMsLCw=\"}",
+  "body": "cHJvcGVydHkxLHByb3BlcnR5Mixwcm9wZXJ0eTMsDQpwcm9wMXZhbHVlMSxwcm9wMnZhbHVlMSwsdmFsdWVXaXRob3V0UHJvcGVydHkNCnByb3AxdmFsdWUyLHByb3AydmFsdWUyLHByb3AzdmFsdWUyLA0KcHJvcDF2YWx1ZTMsLCw=",
   "resource": "/{proxy+}",
   "path": "/path/to/resource",
   "httpMethod": "POST",

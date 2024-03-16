@@ -1,5 +1,5 @@
 {
-  "body": "{\"message\": \"hello world\"}",
+  "body": "property1,property2,property3,\nprop1value1,prop2value1,,valueWithoutProperty\nprop1value2,prop2value2,prop3value2,\nprop1value3",
   "resource": "/{proxy+}",
   "path": "/path/to/resource",
   "httpMethod": "POST",

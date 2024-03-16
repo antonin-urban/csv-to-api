@@ -1,46 +1,67 @@
-AWSTemplateFormatVersion: "2010-09-09"
+AWSTemplateFormatVersion: '2010-09-09'
 Transform: AWS::Serverless-2016-10-31
-Description: >
+Description: |
   lambda-nodejs20.x
-
-
-  Lambda for saving a csv file to S3 bucket
-
-# More info about Globals: https://github.com/awslabs/serverless-application-model/blob/master/docs/globals.rst
+  CSV to API POC using AWS Lambda and API Gateway
 Globals:
   Function:
     Timeout: 3
-
 Resources:
-  SaveFileFunction:
-    Type: AWS::Serverless::Function # More info about Function Resource: https://github.com/awslabs/serverless-application-model/blob/master/versions/2016-10-31.md#awsserverlessfunction
+  SaveFileLambdaExecutionRole:
+    Type: AWS::IAM::Role
     Properties:
-      CodeUri: code/dist/
+      RoleName: SaveFileLambdaExecutionRole
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: SaveFileLambdaExecutionPolicy
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - logs:CreateLogGroup
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource: arn:aws:logs:*:*:*
+        - PolicyName: SaveFileLambdaPutObjectPolicy
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - s3:PutObject
+                Resource: arn:aws:s3:::5ff4496d/uploadedFiles/*
+  SaveFileLambdaFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Role: !GetAtt SaveFileLambdaExecutionRole.Arn
+      CodeUri: saveFileLambda/dist
       Handler: app.saveFileLambdaHandler
       Runtime: nodejs20.x
       Architectures:
         - arm64
       Events:
         SaveFile:
-          Type: Api # More info about API Event Source: https://github.com/awslabs/serverless-application-model/blob/master/versions/2016-10-31.md#api
+          Type: Api
           Properties:
-            Path: /save-file
+            Path: /file
             Method: post
       Environment:
         Variables:
-          AWS_BUCKET_NAME: "5ff4496d"
-          AWS_REGION: "eu-central-1"
-
+          AWS_BUCKET_NAME: 5ff4496d
+      FunctionName: SaveFileLambda
+  SaveFileLambdaLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/SaveFileLambda
+      RetentionInDays: 1
 Outputs:
-  # ServerlessRestApi is an implicit API created out of Events key under Serverless::Function
-  # Find out more about other implicit resources you can reference within SAM
-  # https://github.com/awslabs/serverless-application-model/blob/master/docs/internals/generated_resources.rst#api
-  HelloWorldApi:
-    Description: "API Gateway endpoint URL for Prod stage for Hello World function"
-    Value: !Sub "https://${ServerlessRestApi}.execute-api.${AWS::Region}.amazonaws.com/Prod/save-file/"
   HelloWorldFunction:
-    Description: "Safe File Lambda Function ARN"
-    Value: !GetAtt SaveFileFunction.Arn
-  HelloWorldFunctionIamRole:
-    Description: "Implicit IAM Role created for Safe File function"
-    Value: !GetAtt SaveFileFunctionRole.Arn
+    Description: Safe File Lambda Function ARN
+    Value: !GetAtt SaveFileLambdaFunction.Arn

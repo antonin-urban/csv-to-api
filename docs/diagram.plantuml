@@ -1,0 +1,40 @@
+@startuml
+actor       User            as user
+control     "API Gateway"     as gtw
+database   "S3 Bucket"      as s3
+participant "Lambda L1"       as l1
+database    database        as db
+participant "Lambda L2"       as l2
+participant "Lambda L3"       as l3
+
+
+autonumber 1.1
+group Upload CSV file
+    user -> gtw : POST csv file
+    gtw -> l1 : process saving csv file
+    l1 -> l1 : generate file identifier
+    l1 -> s3 : save csv file to S3, fileName = identifier
+    l1 -> gtw : return identifier
+end
+
+autonumber 2.1
+group Process CSV file
+    s3 -> l2 : invoke lambda after file is uploaded
+    l2 -> l2 : get identifier (fileName)
+    l2 -> l2 : parse csv file
+    l2 -> l2 : create DB model
+    l2 -> db : save data to DB
+    l2 -> gtw: generate API to access data using identifier 
+end
+
+autonumber 3.1
+group User request data using identifier
+    user -> gtw : GET data using identifier and filter
+    gtw -> l3 : process request
+    l3 -> db : get data using identifier
+    l3 -> gtw : return data
+    gtw -> user : return data
+end
+
+
+@enduml

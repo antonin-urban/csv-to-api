@@ -1,4 +1,4 @@
-AWSTemplateFormatVersion: '2010-09-09'
+AWSTemplateFormatVersion: "2010-09-09"
 Transform: AWS::Serverless-2016-10-31
 Description: |
   lambda-nodejs20.x
@@ -6,13 +6,18 @@ Description: |
 Globals:
   Function:
     Timeout: 3
+Parameters:
+  BucketName:
+    Type: String
+    Default: csv-to-api-bucket
+    Description: Enter the name of your S3 bucket
 Resources:
   SaveFileLambdaExecutionRole:
     Type: AWS::IAM::Role
     Properties:
       RoleName: SaveFileLambdaExecutionRole
       AssumeRolePolicyDocument:
-        Version: '2012-10-17'
+        Version: "2012-10-17"
         Statement:
           - Effect: Allow
             Principal:
@@ -21,7 +26,7 @@ Resources:
       Policies:
         - PolicyName: SaveFileLambdaExecutionPolicy
           PolicyDocument:
-            Version: '2012-10-17'
+            Version: "2012-10-17"
             Statement:
               - Effect: Allow
                 Action:
@@ -31,12 +36,12 @@ Resources:
                 Resource: arn:aws:logs:*:*:*
         - PolicyName: SaveFileLambdaPutObjectPolicy
           PolicyDocument:
-            Version: '2012-10-17'
+            Version: "2012-10-17"
             Statement:
               - Effect: Allow
                 Action:
                   - s3:PutObject
-                Resource: arn:aws:s3:::5ff4496d/uploadedFiles/*
+                Resource: !Sub "arn:aws:s3:::${BucketName}/uploadedFiles/*"
   SaveFileLambdaFunction:
     Type: AWS::Serverless::Function
     Properties:
@@ -54,14 +59,73 @@ Resources:
             Method: post
       Environment:
         Variables:
-          AWS_BUCKET_NAME: 5ff4496d
+          AWS_BUCKET_NAME: !Ref BucketName
       FunctionName: SaveFileLambda
   SaveFileLambdaLogGroup:
     Type: AWS::Logs::LogGroup
     Properties:
-      LogGroupName: !Sub /aws/lambda/SaveFileLambda
+      LogGroupName: /aws/lambda/SaveFileLambda
+      RetentionInDays: 1
+  ProcessFileLambdaExecutionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: ProcessFileLambdaExecutionRole
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: ProcessFileLambdaExecutionPolicy
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action:
+                  - logs:CreateLogGroup
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource: arn:aws:logs:*:*:*
+        - PolicyName: ProcessFileLambdaGetObjectPolicy
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action:
+                  - s3:GetObject
+                Resource: !Sub "arn:aws:s3:::${BucketName}/uploadedFiles/*"
+        - PolicyName: ProcessFileLambdaDeleteObjectPolicy
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action:
+                  - s3:DeleteObject
+                Resource: !Sub "arn:aws:s3:::${BucketName}/uploadedFiles/*"
+  ProcessFileLambdaFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Role: !GetAtt ProcessFileLambdaExecutionRole.Arn
+      CodeUri: processFileLambda/dist
+      Handler: app.processFileLambdaHandler
+      Runtime: nodejs20.x
+      Architectures:
+        - arm64
+      Environment:
+        Variables:
+          AWS_BUCKET_NAME: !Ref BucketName
+      FunctionName: ProcessFileLambda
+  ProcessFileLambdaLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /aws/lambda/ProcessFileLambda
       RetentionInDays: 1
 Outputs:
-  HelloWorldFunction:
+  SaveFileLambdaFunction:
     Description: Safe File Lambda Function ARN
     Value: !GetAtt SaveFileLambdaFunction.Arn
+  ProcessFileLambdaFunction:
+    Description: Process File Lambda Function ARN
+    Value: !GetAtt ProcessFileLambdaFunction.Arn

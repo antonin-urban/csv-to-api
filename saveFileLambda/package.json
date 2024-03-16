@@ -1,5 +1,5 @@
 {
-  "name": "csv-to-api",
+  "name": "save-file-lambda",
   "version": "1.0.0",
   "description": "CSV to API in AWS", 
   "main": "dist/app.js",
@@ -13,7 +13,6 @@
   "scripts": {
     "lint": "npx eslint ./src",
     "build": "tsc && yarn lint",
-    "test": "yarn build && mocha tests/unit/",
     "local-invoke": "yarn build && cd .. && sam build && sam local invoke --event events/event.json --profile CLI"
   },
   "devDependencies": {

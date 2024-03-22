@@ -1,12 +1,13 @@
 {
   "name": "process-file-lambda",
   "version": "1.0.0",
-  "description": "CSV to API in AWS", 
+  "description": "CSV to API in AWS",
   "main": "dist/app.js",
   "repository": "",
   "author": "Antonin Urban",
   "license": "MIT",
   "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.538.0",
     "@aws-sdk/client-s3": "^3.525.0"
   },
   "scripts": {

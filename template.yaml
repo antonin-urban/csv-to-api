@@ -111,6 +111,16 @@ Resources:
                 Action:
                   - s3:DeleteObject
                 Resource: !Sub "arn:aws:s3:::${BucketName}/uploadedFiles/*"
+        - PolicyName: ProcessFileLambdaDynamoDBManagementAndWritePolicy
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action:
+                  - dynamodb:CreateTable
+                  - dynamodb:PutItem
+                  - dynamodb:BatchWriteItem
+                Resource: "arn:aws:dynamodb:*:*:table/*"
   ProcessFileLambdaFunction:
     Type: AWS::Serverless::Function
     Properties:

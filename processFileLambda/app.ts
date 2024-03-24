@@ -1,10 +1,11 @@
 import { DeleteObjectCommand, GetObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { S3Event, S3Handler } from 'aws-lambda';
 import { BillingMode, CreateTableCommand, DynamoDBClient, KeyType, ProjectionType, ScalarAttributeType, BatchWriteItemCommand, WriteRequest, DescribeTableCommand, TableStatus } from '@aws-sdk/client-dynamodb';
-import { ExtendedError, Logger } from './helpers/logging';
 import path from 'path';
 import { parse } from '/opt/node_modules/csv-parse';
 import * as crypto from 'crypto';
+import { ExtendedError, Logger } from 'shared/logging';
+
 
 const envVars = {
   AWS_REGION: process.env.AWS_REGION || 'eu-central-1',
@@ -235,8 +236,6 @@ async function putDataToDB(tableName: string, data: TransformedData): Promise<vo
         [tableName]: itemsToPut
       }
     });
-
-    console.log('batchWriteItemCommand', batchWriteItemCommand);
 
     await dynamodbClient.send(batchWriteItemCommand); 
     logger.logInfo('Table filled with data');

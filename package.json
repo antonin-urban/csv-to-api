@@ -8,12 +8,13 @@
   "license": "MIT",
   "dependencies": {
     "@aws-sdk/client-s3": "^3.525.0",
+    "@aws-sdk/client-dynamodb": "^3.538.0",
     "axios": ">=1.6.0"
   },
   "scripts": {
-    "lint": "npx eslint ./src",
-    "build": "tsc && yarn lint",
-    "local-invoke": "yarn build && cd .. && sam build && sam local invoke --event events/event.json --profile CLI"
+    "lint": "npx eslint ./processFileLambda && npx eslint ./saveFileLambda && npx eslint ./shared",
+    "build": "rm -rf dist && tsc && yarn lint && yarn copyShared",
+    "copyShared": "cp -r dist/shared dist/processFileLambda && cp -r dist/shared dist/saveFileLambda && rm -rf dist/shared"
   },
   "devDependencies": {
     "@types/aws-lambda": "^8.10.136",

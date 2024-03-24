@@ -14,7 +14,7 @@
   "scripts": {
     "lint": "npx eslint ./processFileLambda && npx eslint ./saveFileLambda && npx eslint ./shared",
     "build": "rm -rf dist && tsc && yarn lint && yarn copyShared",
-    "copyShared": "cp -r dist/shared dist/processFileLambda && cp -r dist/shared dist/saveFileLambda && rm -rf dist/shared"
+    "copyShared": "cp -r dist/shared dist/processFileLambda && cp -r dist/shared dist/saveFileLambda && cp -r dist/shared dist/apiRequestLambda && rm -rf dist/shared"
   },
   "devDependencies": {
     "@types/aws-lambda": "^8.10.136",

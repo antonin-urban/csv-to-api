@@ -18,6 +18,11 @@
       "shared/*": ["./shared/*"]
     }
   },
-  "include": ["./processFileLambda", "./saveFileLambda", "./shared"], // Add the path to your source files here
+  "include": [
+    "./processFileLambda",
+    "./saveFileLambda",
+    "./apiRequestLambda",
+    "./shared"
+  ], // Add the path to your source files here
   "exclude": ["node_modules", "**/*.test.ts"]
 }

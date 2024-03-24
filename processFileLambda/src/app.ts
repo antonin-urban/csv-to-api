@@ -1,9 +1,10 @@
 import { DeleteObjectCommand, GetObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { S3Event, S3Handler } from 'aws-lambda';
-import { BillingMode, CreateTableCommand, DynamoDBClient, KeyType, ProjectionType, ScalarAttributeType } from '@aws-sdk/client-dynamodb';
+import { BillingMode, CreateTableCommand, DynamoDBClient, KeyType, ProjectionType, ScalarAttributeType, BatchWriteItemCommand, WriteRequest, DescribeTableCommand, TableStatus } from '@aws-sdk/client-dynamodb';
 import { ExtendedError, Logger } from './helpers/logging';
 import path from 'path';
 import { parse } from '/opt/node_modules/csv-parse';
+import * as crypto from 'crypto';
 
 const envVars = {
   AWS_REGION: process.env.AWS_REGION || 'eu-central-1',
@@ -41,6 +42,8 @@ export const processFileLambdaHandler: S3Handler = async (event: S3Event) => {
     const transformedParsedData = await parseAndTransformData(file);
 
     await createDynamoDBTable(identifier, transformedParsedData);
+
+    await putDataToDB(identifier, transformedParsedData);
 
     logger.logInfo('File processing completed');
   }
@@ -143,8 +146,6 @@ async function parseAndTransformData(file: string): Promise<TransformedData> {
   };
 }
 
-
-
 async function createDynamoDBTable(tableName: string, data: TransformedData): Promise<void> {
   try {
     const createTableCommand = new CreateTableCommand({
@@ -174,10 +175,73 @@ async function createDynamoDBTable(tableName: string, data: TransformedData): Pr
     });
 
     await dynamodbClient.send(createTableCommand); 
+
+    // We need function to check table status
+    const checkTableStatus = async (tableName: string) => {
+      try {
+        const describeTableCommand = new DescribeTableCommand({ TableName: tableName });
+        const result = await dynamodbClient.send(describeTableCommand);
+            
+        if (result.Table?.TableStatus === TableStatus.ACTIVE) {
+          return true;
+        } else {
+          return false; 
+        }
+      } catch (error) {
+        throw new ExtendedError('Could not check table status', {error});
+      }
+    };
+
+    /**
+     * Wait for the table to be created since we are using async command to create the table
+     * This is not ideal, in production there should be another lambda to fill the table with data after the table is created
+     * Since this is just a simple POC, we are polling the table status there
+     */
+    let retries = 0;
+    while (retries < 20) {
+      if (await checkTableStatus(tableName)) {
+        break;
+      }
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      retries++;
+
+      if (retries === 10) {
+        throw new ExtendedError('Table not created in time');
+      }
+    }
+
     logger.logInfo('Table created');
   } catch (error) {
     throw new ExtendedError('Could not create table', {
       data,
+      error,
+    });
+  }
+}
+
+async function putDataToDB(tableName: string, data: TransformedData): Promise<void> {
+  try {
+    const itemsToPut: WriteRequest[] = data.objects.map(item => ({
+      PutRequest: {
+        Item: {
+          [DB_PK_NAME]: { S: crypto.randomUUID() },
+          ...Object.fromEntries(Object.entries(item).map(([key, value]) => [key, { S: value }])),
+        }
+      }
+    }));
+
+    const batchWriteItemCommand = new BatchWriteItemCommand({
+      RequestItems: {
+        [tableName]: itemsToPut
+      }
+    });
+
+    console.log('batchWriteItemCommand', batchWriteItemCommand);
+
+    await dynamodbClient.send(batchWriteItemCommand); 
+    logger.logInfo('Table filled with data');
+  } catch (error) {
+    throw new ExtendedError('Could not fill table with data', {
       error,
     });
   }

@@ -49,6 +49,7 @@ Resources:
       CodeUri: saveFileLambda/dist
       Handler: app.saveFileLambdaHandler
       Runtime: nodejs20.x
+      Timeout: 10
       Architectures:
         - arm64
       Events:
@@ -60,6 +61,7 @@ Resources:
       Environment:
         Variables:
           AWS_BUCKET_NAME: !Ref BucketName
+          AWS_LAMBDA_RETRY_ATTEMPTS: 0
       FunctionName: SaveFileLambda
   SaveFileLambdaLogGroup:
     Type: AWS::Logs::LogGroup
@@ -120,6 +122,7 @@ Resources:
                   - dynamodb:CreateTable
                   - dynamodb:PutItem
                   - dynamodb:BatchWriteItem
+                  - dynamodb:DescribeTable
                 Resource: "arn:aws:dynamodb:*:*:table/*"
   ProcessFileLambdaFunction:
     Type: AWS::Serverless::Function
@@ -128,11 +131,13 @@ Resources:
       CodeUri: processFileLambda/dist
       Handler: app.processFileLambdaHandler
       Runtime: nodejs20.x
+      Timeout: 30
       Architectures:
         - arm64
       Environment:
         Variables:
           AWS_BUCKET_NAME: !Ref BucketName
+          AWS_LAMBDA_RETRY_ATTEMPTS: 0
       FunctionName: ProcessFileLambda
       Layers:
         - !Ref ProcessFileLambdaLayer

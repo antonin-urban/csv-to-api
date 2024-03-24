@@ -46,7 +46,7 @@ Resources:
     Type: AWS::Serverless::Function
     Properties:
       Role: !GetAtt SaveFileLambdaExecutionRole.Arn
-      CodeUri: saveFileLambda/dist
+      CodeUri: dist/saveFileLambda
       Handler: app.saveFileLambdaHandler
       Runtime: nodejs20.x
       Timeout: 10
@@ -128,7 +128,7 @@ Resources:
     Type: AWS::Serverless::Function
     Properties:
       Role: !GetAtt ProcessFileLambdaExecutionRole.Arn
-      CodeUri: processFileLambda/dist
+      CodeUri: dist/processFileLambda
       Handler: app.processFileLambdaHandler
       Runtime: nodejs20.x
       Timeout: 30

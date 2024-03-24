@@ -12,8 +12,12 @@
     "forceConsistentCasingInFileNames": true,
     "isolatedModules": true,
     "outDir": "./dist",
-    "rootDir": "./src"
+    "rootDir": ".",
+    "paths": {
+      "/opt/*": ["./layers/processFileLambdaLayer/*"], //important for the lambda to find the layer
+      "shared/*": ["./shared/*"]
+    }
   },
-  "include": ["./src"], // Add the path to your source files here
+  "include": ["./processFileLambda", "./saveFileLambda", "./shared"], // Add the path to your source files here
   "exclude": ["node_modules", "**/*.test.ts"]
 }

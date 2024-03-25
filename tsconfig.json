@@ -21,7 +21,7 @@
   "include": [
     "./processFileLambda",
     "./saveFileLambda",
-    "./apiRequestLambda",
+    "./getDataLambda",
     "./shared"
   ], // Add the path to your source files here
   "exclude": ["node_modules", "**/*.test.ts"]

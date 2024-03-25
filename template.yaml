@@ -131,7 +131,7 @@ Resources:
       CodeUri: dist/processFileLambda
       Handler: app.processFileLambdaHandler
       Runtime: nodejs20.x
-      Timeout: 30
+      Timeout: 60
       Architectures:
         - arm64
       Environment:
@@ -146,6 +146,69 @@ Resources:
     Properties:
       LogGroupName: /aws/lambda/ProcessFileLambda
       RetentionInDays: 1
+  GetDataLambdaExecutionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: GetDataLambdaExecutionRole
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: GetDataLambdaExecutionPolicy
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action:
+                  - logs:CreateLogGroup
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource: arn:aws:logs:*:*:*
+        - PolicyName: GetDataLambdaDynamoDBManagementAndWritePolicy
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action:
+                  - "dynamodb:GetItem"
+                  - "dynamodb:BatchGetItem"
+                  - "dynamodb:Query"
+                  - "dynamodb:Scan"
+                Resource: "arn:aws:dynamodb:*:*:table/*"
+  GetDataLambdaFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Role: !GetAtt GetDataLambdaExecutionRole.Arn
+      CodeUri: dist/getDataLambda
+      Handler: app.getDataLambdaHandler
+      Runtime: nodejs20.x
+      Timeout: 10
+      Architectures:
+        - arm64
+      Events:
+        SaveFile:
+          Type: Api
+          Properties:
+            Path: /data
+            Method: post # Why post? We need to accept body (filter) and API gateway does not support body in GET requests
+            RequestParameters:
+              - method.request.querystring.identifier:
+                  Required: true
+                  Caching: true
+      Environment:
+        Variables:
+          AWS_BUCKET_NAME: !Ref BucketName
+          AWS_LAMBDA_RETRY_ATTEMPTS: 0
+      FunctionName: GetDataLambda
+  GetDataLambdaLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /aws/lambda/GetDataLambda
+      RetentionInDays: 1
 Outputs:
   SaveFileLambdaFunction:
     Description: Safe File Lambda Function ARN
@@ -153,3 +216,6 @@ Outputs:
   ProcessFileLambdaFunction:
     Description: Process File Lambda Function ARN
     Value: !GetAtt ProcessFileLambdaFunction.Arn
+  GetDataLambdaFunction:
+    Description: Get Data Lambda Function ARN
+    Value: !GetAtt GetDataLambdaFunction.Arn

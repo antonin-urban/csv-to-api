@@ -50,7 +50,7 @@ Steps to run the application:
 
 This should be enough to run the application. There should be two API endpoints created by the API Gateway:
 - `POST /files` - to upload the CSV file and getting the identifier
-- `GET /files/{identifier}` - to get the items from the DynamoDB table
+- `GET /data/{identifier}` - to get the items from the DynamoDB table
 
 ## Testing
 You can use the test CSV files from the `testFiles` folder.

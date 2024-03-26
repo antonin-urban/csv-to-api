@@ -1,11 +1,11 @@
 @startuml
-actor       User            as user
-control     "API Gateway"     as gtw
-database   "S3 Bucket"      as s3
-participant "Lambda L1"       as l1
-database    database        as db
-participant "Lambda L2"       as l2
-participant "Lambda L3"       as l3
+actor       "User via FE"       as user
+control     "API Gateway"       as gtw
+database    "S3 Bucket"         as s3
+participant "saveFileLambda"    as l1
+database    "database"          as db
+participant "processFileLambda" as l2
+participant "getDataLambda"    as l3
 
 
 autonumber 1.1
@@ -24,7 +24,6 @@ group Process CSV file
     l2 -> l2 : parse csv file
     l2 -> l2 : create DB model
     l2 -> db : save data to DB
-    l2 -> gtw: generate API to access data using identifier 
 end
 
 autonumber 3.1
@@ -35,6 +34,5 @@ group User request data using identifier
     l3 -> gtw : return data
     gtw -> user : return data
 end
-
 
 @enduml

@@ -5,10 +5,7 @@ import path from 'path';
 import { parse } from '/opt/node_modules/csv-parse';
 import * as crypto from 'crypto';
 import { ExtendedError, Logger } from 'shared/logging';
-import { DB_PK_NAME } from 'shared/globalProps';
-
-const TABLE_CREATION_POLLING_INTERVAL = 1000;
-const TABLE_CREATION_POLLING_RETRIES = 40;
+import { DB_PK_NAME, TABLE_CREATION_POLLING_INTERVAL, TABLE_CREATION_POLLING_RETRIES } from 'shared/globalProps';
 
 const envVars = {
   AWS_REGION: process.env.AWS_REGION || 'eu-central-1',

@@ -1,11 +1,13 @@
-import { DynamoDBClient, ScanCommand } from '@aws-sdk/client-dynamodb';
+import { AttributeValue, DynamoDBClient, ScanCommand, ScanCommandInput } from '@aws-sdk/client-dynamodb';
 import { APIGatewayProxyEvent, APIGatewayProxyHandler } from 'aws-lambda';
 import { DB_PK_NAME } from 'shared/globalProps';
 import { ExtendedError, Logger } from 'shared/logging';
 import { errorResponse, successResponse } from 'shared/responses';
 interface RequestParams {
   identifier: string;
-  filters?: Record<string,unknown>[];
+  filters?: {
+    [key: string]: string;
+  }[];
 }
 
 const envVars = {
@@ -31,7 +33,7 @@ export const getDataLambdaHandler: APIGatewayProxyHandler = async (event) => {
   logger.logInfo('Starting processing request', {requestParams});
 
   try {
-    const data = await getAndTransformDataFromDB(requestParams.identifier);
+    const data = await getAndTransformDataFromDB(requestParams);
     logger.logInfo('Request processing completed');
     return successResponse(200, data);
   } catch (error) {
@@ -66,9 +68,9 @@ function validateRequestAndExtractParams(event: APIGatewayProxyEvent): RequestPa
   return params;
 }
 
+async function getAndTransformDataFromDB(requestParams: RequestParams) {
+  const { identifier: tableName, filters } = requestParams;
 
-
-async function getAndTransformDataFromDB(tableName: string) {
   const transformData = (data: Record<string, Record<string,unknown>>[]) => {
     return data.map(item => {
       const newItem: Record<string, unknown> = {};
@@ -88,14 +90,46 @@ async function getAndTransformDataFromDB(tableName: string) {
     });
   };
 
-  const scanTableParams = {
-    TableName: tableName, 
-  };
-  const scanCommand = new ScanCommand(scanTableParams);
-  const rawData = await dynamodbClient.send(scanCommand);
+  let scanTableParams: ScanCommandInput;
+
+  if(!filters || !filters.length || filters.length === 0)
+  {
+    // There are no filters, so we can just scan the table for all items
+    logger.logInfo('No filters found');
+
+    scanTableParams = {
+      TableName: tableName, 
+    };
+  }
+  else {
+    // There are filters, so we need to build a query
+    logger.logInfo('Filters found', { filters });
+
+    const filterExpression = filters.map((filter) => {
+      const index = filters.indexOf(filter) + 1;
+      return `#att${index} = :value${index}`;
+    }).join(' AND ');
+
+    const expressionAttributeNames = filters.reduce((acc, filter, index) => {  
+      const key = Object.keys(filter)[0];
+      acc[`#att${index + 1}`] = key;
+      return acc;
+    }, {} as Record<string, string>);
+
+    const expressionAttributeValues = filters.reduce((acc, filter, index) => {
+      acc[`:value${index + 1}`] = { S: filter[Object.keys(filter)[0]] };
+      return acc;
+    }, {} as Record<string, AttributeValue>);
+
+    scanTableParams = {
+      TableName: tableName,
+      FilterExpression: filterExpression,
+      ExpressionAttributeNames: expressionAttributeNames,
+      ExpressionAttributeValues: expressionAttributeValues,
+    };
+  }
+
+  const getDataCommand = new ScanCommand(scanTableParams);
+  const rawData = await dynamodbClient.send(getDataCommand);
   return transformData((rawData.Items as unknown) as Record<string, Record<string,unknown>>[]);
 }
-
-
-
-

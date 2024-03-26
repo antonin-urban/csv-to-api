@@ -15,4 +15,3 @@ export function successResponse(statusCode: number, body?: Record<string, unknow
 
   return { statusCode, body: responseBody };
 }
-    

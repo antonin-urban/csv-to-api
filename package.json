@@ -12,7 +12,7 @@
     "axios": ">=1.6.0"
   },
   "scripts": {
-    "lint": "npx eslint ./processFileLambda && npx eslint ./saveFileLambda && npx eslint ./shared",
+    "lint": "npx eslint ./processFileLambda ./saveFileLambda ./getDataLambda ./shared",
     "build": "rm -rf dist && tsc && yarn lint && yarn copyShared",
     "copyShared": "cp -r dist/shared dist/processFileLambda && cp -r dist/shared dist/saveFileLambda && cp -r dist/shared dist/getDataLambda && rm -rf dist/shared"
   },

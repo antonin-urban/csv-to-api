@@ -245,4 +245,3 @@ async function putDataToDB(tableName: string, data: TransformedData): Promise<vo
     });
   }
 }
-

@@ -42,7 +42,6 @@ export const saveFileLambdaHandler: APIGatewayProxyHandler = async (event) => {
     return errorResponse(500, 'Error processing file');
   }
 
-
 };
 
 async function uploadFileToS3(fileName: string, fileContent: string) {
